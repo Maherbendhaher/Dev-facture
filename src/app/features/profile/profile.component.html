@@ -1,0 +1,28 @@
+<div class="page-title">
+  <h1>Mon profil</h1>
+  <p class="page-subtitle">Mettre à jour vos informations personnelles</p>
+</div>
+
+<mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+
+<mat-card *ngIf="!loading">
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="save()" class="profile-form">
+      <mat-form-field appearance="outline">
+        <mat-label>Nom complet</mat-label>
+        <input matInput formControlName="name" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput formControlName="email" type="email" />
+      </mat-form-field>
+
+      <div class="actions">
+        <button mat-flat-button color="primary" [disabled]="form.invalid">
+          Enregistrer
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

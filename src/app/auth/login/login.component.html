@@ -1,0 +1,35 @@
+<div class="login-wrapper centered">
+  <div class="login-shell">
+    <div class="login-brand">
+      <div class="logo-circle">DL</div>
+      <div>
+        <h1>Dental Lab Billing</h1>
+        <p>Plateforme de facturation pour laboratoires dentaires.</p>
+      </div>
+    </div>
+
+    <mat-card class="login-card">
+      <mat-card-header>
+        <mat-card-title>Connexion</mat-card-title>
+        <mat-card-subtitle>Identifiez-vous pour accéder au backoffice.</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Mot de passe</mat-label>
+            <input matInput type="password" formControlName="password" />
+          </mat-form-field>
+
+          <button mat-flat-button color="primary" class="full-width" [disabled]="loading || form.invalid">
+            {{ loading ? 'Connexion…' : 'Se connecter' }}
+          </button>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

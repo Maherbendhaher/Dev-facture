@@ -1,0 +1,336 @@
+<div class="page-title" *ngIf="client">
+  <h1>{{ client.nom }} {{ client.prenom }}</h1>
+  <p class="page-subtitle">Fiche client &amp; facturation</p>
+</div>
+
+<mat-progress-bar *ngIf="loadingClient" mode="indeterminate"></mat-progress-bar>
+
+<mat-card *ngIf="client && !loadingClient">
+  <mat-card-content>
+    <p><strong>Ville :</strong> {{ client.ville }} - {{ client.pays }}</p>
+    <p><strong>Email :</strong> {{ client.email }}</p>
+    <p><strong>Téléphone :</strong> {{ client.tel }}</p>
+    <p><strong>Adresse :</strong> {{ client.adresse }}</p>
+    <p><strong>Matricule fiscale :</strong> {{ client.matriculeFiscale }}</p>
+  </mat-card-content>
+</mat-card>
+
+<mat-tab-group class="mt-2">
+  <!-- ⬇️ Onglet TRAVAUX -->
+  <mat-tab label="Travaux">
+    <div class="tab-section">
+      <mat-card class="form-card">
+        <mat-card-title>Ajouter un travail</mat-card-title>
+        <mat-card-content>
+          <form [formGroup]="workForm" (ngSubmit)="createWork()" class="work-form">
+            <mat-form-field appearance="outline">
+              <mat-label>Nom du patient</mat-label>
+              <input matInput formControlName="patientName">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Produit</mat-label>
+              <mat-select formControlName="productId">
+                <mat-option *ngFor="let p of products" [value]="p._id">
+                  {{ p.name }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Quantité</mat-label>
+              <input matInput type="number" min="1" formControlName="quantity">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Date d'entrée</mat-label>
+              <input matInput type="date" formControlName="entryDate">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Date de rendez-vous</mat-label>
+              <input matInput type="date" formControlName="appointmentDate">
+            </mat-form-field>
+
+            <button mat-flat-button color="primary" [disabled]="workForm.invalid">
+              Enregistrer
+            </button>
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-title>Liste des travaux</mat-card-title>
+        <mat-card-content>
+          <mat-progress-bar *ngIf="loadingWorks" mode="indeterminate"></mat-progress-bar>
+
+          <table mat-table [dataSource]="works" *ngIf="!loadingWorks" class="full-width mat-elevation-z2">
+            <ng-container matColumnDef="patient">
+              <th mat-header-cell *matHeaderCellDef> Patient </th>
+              <td mat-cell *matCellDef="let w"> {{ w.patientName }} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="product">
+              <th mat-header-cell *matHeaderCellDef> Produit </th>
+              <td mat-cell *matCellDef="let w"> {{ w.productNameSnapshot }} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="unitPrice">
+              <th mat-header-cell *matHeaderCellDef> Prix unit. </th>
+              <td mat-cell *matCellDef="let w">
+                {{ w.priceSnapshot | number:'1.2-2' }} €
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="quantity">
+              <th mat-header-cell *matHeaderCellDef> Qté </th>
+              <td mat-cell *matCellDef="let w">
+                {{ w.quantity }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="total">
+              <th mat-header-cell *matHeaderCellDef> Total </th>
+              <td mat-cell *matCellDef="let w">
+                {{ (w.priceSnapshot * w.quantity) | number:'1.2-2' }} €
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="entryDate">
+              <th mat-header-cell *matHeaderCellDef> Date d'entrée </th>
+              <td mat-cell *matCellDef="let w">
+                {{ w.entryDate | date:'dd/MM/yyyy' }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="appointmentDate">
+              <th mat-header-cell *matHeaderCellDef> Rendez-vous </th>
+              <td mat-cell *matCellDef="let w">
+                {{ w.appointmentDate | date:'dd/MM/yyyy' }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef> Statut </th>
+              <td mat-cell *matCellDef="let w">
+                <mat-select [value]="w.status" (selectionChange)="changeStatus(w._id, $event.value)">
+                  <mat-option *ngFor="let s of statuses" [value]="s.value">
+                    {{ s.label }}
+                  </mat-option>
+                </mat-select>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef> Actions </th>
+              <td mat-cell *matCellDef="let w">
+                <!-- Marquer livré -->
+                <button mat-stroked-button color="primary"
+                        *ngIf="w.status !== 'DELIVERED'"
+                        (click)="markDelivered(w._id)">
+                  Marquer livré
+                </button>
+
+                <!-- Autoriser une nouvelle facture si déjà facturé -->
+                <button mat-stroked-button color="warn"
+                        *ngIf="w.invoiced"
+                        (click)="unlockInvoicing(w._id)">
+                  Autoriser une nouvelle facture
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="['patient','product','unitPrice','quantity','total','entryDate','appointmentDate','status','actions']"></tr>
+            <tr mat-row *matRowDef="let row; columns: ['patient','product','unitPrice','quantity','total','entryDate','appointmentDate','status','actions'];"></tr>
+          </table>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </mat-tab>
+
+  <!-- ⬇️ Onglet FACTURES -->
+  <mat-tab label="Factures">
+    <div class="tab-section">
+      <mat-card class="form-card">
+        <mat-card-title>Créer une facture</mat-card-title>
+        <mat-card-content>
+          <p>Sélectionnez les travaux livrés à inclure dans la facture :</p>
+
+          <table mat-table [dataSource]="works" class="full-width mat-elevation-z1">
+            <ng-container matColumnDef="select">
+              <th mat-header-cell *matHeaderCellDef> </th>
+              <td mat-cell *matCellDef="let w">
+                <mat-checkbox
+                  [disabled]="w.status !== 'DELIVERED' || w.invoiced"
+                  (change)="toggleWorkSelection(w._id, $event.checked)">
+                </mat-checkbox>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="desc">
+              <th mat-header-cell *matHeaderCellDef> Travail </th>
+              <td mat-cell *matCellDef="let w">
+                {{ w.patientName }} — {{ w.productNameSnapshot }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="quantity">
+              <th mat-header-cell *matHeaderCellDef> Qté </th>
+              <td mat-cell *matCellDef="let w">
+                {{ w.quantity }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="price">
+              <th mat-header-cell *matHeaderCellDef> Prix </th>
+              <td mat-cell *matCellDef="let w">
+                {{ (w.priceSnapshot * w.quantity) | number:'1.2-2' }}
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="['select','desc','quantity','price']"></tr>
+            <tr mat-row
+                *matRowDef="let row; columns: ['select','desc','quantity','price'];"
+                [ngClass]="{ 'invoiced-row': row.invoiced }">
+            </tr>
+          </table>
+
+          <form [formGroup]="invoiceForm" class="invoice-form">
+            <mat-form-field appearance="outline">
+              <mat-label>Remise</mat-label>
+              <input matInput type="number" formControlName="discount">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Avance</mat-label>
+              <input matInput type="number" formControlName="advance">
+            </mat-form-field>
+
+            <button mat-flat-button color="primary" (click)="createInvoice()">
+              Générer la facture
+            </button>
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-title>Factures existantes</mat-card-title>
+        <mat-card-content>
+          <mat-progress-bar *ngIf="loadingInvoices" mode="indeterminate"></mat-progress-bar>
+          <table mat-table [dataSource]="invoices" *ngIf="!loadingInvoices" class="full-width mat-elevation-z2">
+            <ng-container matColumnDef="number">
+              <th mat-header-cell *matHeaderCellDef> Numéro </th>
+              <td mat-cell *matCellDef="let f"> {{ f.number }} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="netTotal">
+              <th mat-header-cell *matHeaderCellDef> Total net </th>
+              <td mat-cell *matCellDef="let f"> {{ f.netTotal | number:'1.2-2' }} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef> Statut </th>
+              <td mat-cell *matCellDef="let f"> {{ f.status }} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="pdf">
+              <th mat-header-cell *matHeaderCellDef> PDF </th>
+              <td mat-cell *matCellDef="let f">
+                <button mat-stroked-button color="primary" (click)="downloadPdf(f._id, f.number)">
+                  Télécharger
+                </button>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef> Actions </th>
+              <td mat-cell *matCellDef="let f">
+                <button mat-stroked-button color="primary" (click)="sendInvoiceEmail(f._id)">
+                  Envoyer par email
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="['number','netTotal','status','pdf','actions']"></tr>
+            <tr mat-row *matRowDef="let row; columns: ['number','netTotal','status','pdf','actions'];"></tr>
+          </table>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </mat-tab>
+
+  <!-- ⬇️ Onglet ÉTATS -->
+  <mat-tab label="États">
+    <div class="tab-section">
+      <mat-card class="form-card">
+        <mat-card-title>Créer un état</mat-card-title>
+        <mat-card-content>
+          <p>Sélectionnez les factures à inclure dans l'état :</p>
+
+          <table mat-table [dataSource]="invoices" class="full-width mat-elevation-z1">
+            <ng-container matColumnDef="select">
+              <th mat-header-cell *matHeaderCellDef> </th>
+              <td mat-cell *matCellDef="let f">
+                <mat-checkbox (change)="toggleInvoiceSelection(f._id, $event.checked)"></mat-checkbox>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="number">
+              <th mat-header-cell *matHeaderCellDef> Facture </th>
+              <td mat-cell *matCellDef="let f">{{ f.number }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="netTotal">
+              <th mat-header-cell *matHeaderCellDef> Total net </th>
+              <td mat-cell *matCellDef="let f">{{ f.netTotal | number:'1.2-2' }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="['select','number','netTotal']"></tr>
+            <tr mat-row *matRowDef="let row; columns: ['select','number','netTotal'];"></tr>
+          </table>
+
+          <form [formGroup]="statementForm" class="statement-form">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Nom de l'état</mat-label>
+              <input matInput formControlName="name" placeholder="Ex: État Janvier 2026">
+            </mat-form-field>
+
+            <button mat-flat-button color="primary" (click)="createStatement()">
+              Générer l'état
+            </button>
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-title>États existants</mat-card-title>
+        <mat-card-content>
+          <mat-progress-bar *ngIf="loadingStatements" mode="indeterminate"></mat-progress-bar>
+          <table mat-table [dataSource]="statements" *ngIf="!loadingStatements" class="full-width mat-elevation-z2">
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef> Nom </th>
+              <td mat-cell *matCellDef="let s">{{ s.name }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="total">
+              <th mat-header-cell *matHeaderCellDef> Total </th>
+              <td mat-cell *matCellDef="let s">{{ s.total | number:'1.2-2' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef> Actions </th>
+              <td mat-cell *matCellDef="let s">
+                <button mat-stroked-button color="primary" (click)="sendStatementEmail(s._id)">
+                  Envoyer par email
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="['name','total','actions']"></tr>
+            <tr mat-row *matRowDef="let row; columns: ['name','total','actions'];"></tr>
+          </table>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </mat-tab>
+</mat-tab-group>

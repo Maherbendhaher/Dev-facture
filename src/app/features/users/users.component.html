@@ -1,0 +1,108 @@
+<div class="page-title">
+  <h1>Utilisateurs</h1>
+  <p class="page-subtitle">Gérer les comptes qui accèdent au laboratoire (Owner & utilisateurs)</p>
+</div>
+
+<mat-card class="form-card">
+  <mat-card-title>Ajouter un utilisateur</mat-card-title>
+  <mat-card-subtitle>Un mot de passe sera généré automatiquement et envoyé par email.</mat-card-subtitle>
+  <mat-card-content>
+    <form [formGroup]="createForm" (ngSubmit)="createUser()" class="user-form">
+      <mat-form-field appearance="outline">
+        <mat-label>Nom complet</mat-label>
+        <input matInput formControlName="name" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" />
+      </mat-form-field>
+
+      <button mat-flat-button color="primary" [disabled]="createForm.invalid">
+        Créer l'utilisateur
+      </button>
+    </form>
+  </mat-card-content>
+</mat-card>
+
+<mat-card>
+  <mat-card-title>Liste des utilisateurs</mat-card-title>
+  <mat-card-content>
+    <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+
+    <table mat-table [dataSource]="users" *ngIf="!loading" class="full-width mat-elevation-z2">
+
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef> Nom </th>
+        <td mat-cell *matCellDef="let u">
+          <ng-container *ngIf="editingId !== u._id; else editName">
+            {{ u.name }}
+          </ng-container>
+          <ng-template #editName>
+            <mat-form-field appearance="outline" class="inline-field">
+              <input matInput [formControl]="editForm.controls.name" />
+            </mat-form-field>
+          </ng-template>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef> Email </th>
+        <td mat-cell *matCellDef="let u">
+          <ng-container *ngIf="editingId !== u._id; else editEmail">
+            {{ u.email }}
+          </ng-container>
+          <ng-template #editEmail>
+            <mat-form-field appearance="outline" class="inline-field">
+              <input matInput type="email" [formControl]="editForm.controls.email" />
+            </mat-form-field>
+          </ng-template>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="role">
+        <th mat-header-cell *matHeaderCellDef> Rôle </th>
+        <td mat-cell *matCellDef="let u"> {{ u.role }} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="isActive">
+        <th mat-header-cell *matHeaderCellDef> Actif </th>
+        <td mat-cell *matCellDef="let u">
+          <ng-container *ngIf="editingId !== u._id; else editActive">
+            <mat-icon color="{{ u.isActive ? 'primary' : 'warn' }}">
+              {{ u.isActive ? 'check_circle' : 'cancel' }}
+            </mat-icon>
+          </ng-container>
+          <ng-template #editActive>
+            <mat-checkbox [formControl]="editForm.controls.isActive">Actif</mat-checkbox>
+          </ng-template>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef> Actions </th>
+        <td mat-cell *matCellDef="let u">
+          <ng-container *ngIf="editingId !== u._id; else editActions">
+            <button mat-icon-button color="primary" (click)="startEdit(u)" matTooltip="Modifier">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="deleteUser(u)" matTooltip="Supprimer">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </ng-container>
+          <ng-template #editActions>
+            <button mat-icon-button color="primary" (click)="saveEdit(u)" matTooltip="Enregistrer">
+              <mat-icon>check</mat-icon>
+            </button>
+            <button mat-icon-button (click)="cancelEdit()" matTooltip="Annuler">
+              <mat-icon>close</mat-icon>
+            </button>
+          </ng-template>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+  </mat-card-content>
+</mat-card>

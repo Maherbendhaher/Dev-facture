@@ -1,0 +1,22 @@
+<ng-container *ngIf="isLoginRoute; else appLayout">
+  <router-outlet></router-outlet>
+</ng-container>
+
+<ng-template #appLayout>
+  <div class="app-shell">
+    <mat-sidenav-container class="full-width" style="height: 100vh;">
+      <mat-sidenav mode="side" opened class="app-sidenav">
+        <app-sidebar></app-sidebar>
+      </mat-sidenav>
+
+      <mat-sidenav-content class="app-main">
+        <app-topbar></app-topbar>
+        <main class="app-main-inner">
+          <section class="app-main-card">
+            <router-outlet></router-outlet>
+          </section>
+        </main>
+      </mat-sidenav-content>
+    </mat-sidenav-container>
+  </div>
+</ng-template>

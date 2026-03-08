@@ -1,0 +1,45 @@
+.profile-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+  
+  .subtitle {
+    color: #6b7280;
+    margin-bottom: 1.5rem;
+  }
+  
+  .profile-card {
+    padding: 0.5rem;
+  }
+  
+  .profile-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  
+  mat-form-field {
+    flex: 1 1 250px;
+  }
+  
+  .section-title {
+    width: 100%;
+    margin-top: 1.5rem;
+    font-weight: 600;
+    color: #374151;
+  }
+  
+  .actions {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1rem;
+  }
+  
+  .loading-center {
+    display: flex;
+    justify-content: center;
+    margin-top: 3rem;
+  }
+  

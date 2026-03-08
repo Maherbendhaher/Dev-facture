@@ -1,0 +1,18 @@
+
+.client-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.client-form mat-form-field {
+  flex: 1 1 220px;
+}
+
+.form-card {
+  margin-bottom: 1rem;
+}
+
+table {
+  margin-top: 0.5rem;
+}

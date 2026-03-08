@@ -1,0 +1,73 @@
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  padding: 0 2rem;
+  height: 64px;
+  background: linear-gradient(90deg, #4f46e5, #8b5cf6);
+  color: #ffffff;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+  display: flex;
+  align-items: center;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.toolbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-weight: 600;
+  letter-spacing: .03em;
+}
+
+.brand-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.topbar .mat-icon,
+.brand-icon.mat-icon {
+  font-family: 'Material Icons' !important;
+  font-feature-settings: 'liga';
+  font-size: 20px;
+}
+
+.chip-badge {
+  padding: .15rem .6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  background: rgba(15, 23, 42, 0.25);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.topbar-profile {
+  border-color: rgba(255, 255, 255, 0.7);
+  color: #ffffff;
+  text-transform: none;
+  font-size: .85rem;
+  border-radius: 999px;
+  padding-inline: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+.topbar-profile .mat-icon {
+  font-size: 18px;
+}

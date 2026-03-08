@@ -1,0 +1,32 @@
+.tab-section {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form-card {
+  margin-bottom: 0.5rem;
+}
+
+.work-form,
+.invoice-form,
+.statement-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.work-form mat-form-field {
+  flex: 1 1 200px;
+}
+
+.invoice-form mat-form-field,
+.statement-form mat-form-field {
+  flex: 1 1 200px;
+}
+
+/* Ligne d'un travail déjà facturé dans la table de sélection */
+.invoiced-row {
+  background-color: rgba(248, 113, 113, 0.12); /* rouge clair */
+}

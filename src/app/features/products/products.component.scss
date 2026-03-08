@@ -1,0 +1,17 @@
+.product-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.product-form mat-form-field {
+  flex: 1 1 220px;
+}
+
+.form-card {
+  margin-bottom: 1rem;
+}
+
+.inline-field {
+  width: 140px;
+}

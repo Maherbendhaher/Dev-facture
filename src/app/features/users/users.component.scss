@@ -1,0 +1,17 @@
+.user-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.user-form mat-form-field {
+  flex: 1 1 240px;
+}
+
+.form-card {
+  margin-bottom: 1rem;
+}
+
+.inline-field {
+  width: 200px;
+}
